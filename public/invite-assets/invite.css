@@ -78,11 +78,20 @@ body { margin: 0; }
 .invited,
 .expired {
   display: grid;
-  /* The content center is 216px below the header in the 844px design. */
-  grid-template-rows: minmax(auto, 51.2svh);
-  align-content: start;
-  align-items: center;
   padding-bottom: 0;
+}
+
+.invited {
+  grid-template-rows: 120fr auto 249fr;
+}
+
+.expired {
+  grid-template-rows: 200fr auto 378fr;
+}
+
+.invite-details,
+.expired > h1 {
+  grid-row: 2;
 }
 
 .status {
