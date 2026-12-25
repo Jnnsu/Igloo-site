@@ -1,0 +1,91 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import test from 'node:test';
+
+import worker from './index.mjs';
+
+const code = 'faca7157-aa53-4a11-a416-66c1412ddb3f';
+const path = 'https://igloo.page/invite/' + code;
+const env = { SUPABASE_URL: 'https://supabase.example', SUPABASE_PUBLISHABLE_KEY: 'local-key' };
+
+test('the HTML contains the inviter OG metadata and safe mobile destinations without client-side rendering', async (t) => {
+  const nickname = 'QA "<&>';
+  const request = t.mock.method(globalThis, 'fetch', async () => Response.json(nickname));
+  const response = await worker.fetch(new Request(path, { headers: { 'User-Agent': 'iPhone' } }), env);
+  const html = await response.text();
+
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('Referrer-Policy'), 'no-referrer');
+  assert.match(html, /property="og:title" content="QA &quot;&lt;&amp;&gt;님이 이글루에 초대했어요"/);
+  assert.match(html, /property="og:image" content="https:\/\/igloo\.page\/invite-assets\/og-image\.png"/);
+  assert.match(html, /property="og:image:width" content="1200"/);
+  assert.match(html, /property="og:image:height" content="630"/);
+  assert.ok(html.includes('data-invite-link="' + path + '"'));
+  assert.ok(html.includes('igloo://invite/' + code));
+  assert.ok(html.includes('https://apps.apple.com/kr/app/id6819173666'));
+  assert.equal(request.mock.callCount(), 1);
+  assert.equal(request.mock.calls[0].arguments[0].pathname, '/rest/v1/rpc/get_web_friend_invite_nickname');
+  assert.deepEqual(JSON.parse(request.mock.calls[0].arguments[1].body), { p_code: code });
+});
+
+test('Android and the local development app have the appropriate links', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => Response.json('Igloo QA'));
+  const response = await worker.fetch(new Request(path, { headers: { 'User-Agent': 'Android' } }), {
+    ...env, INVITE_APP_SCHEME: 'igloo-dev', INVITE_SITE_ORIGIN: 'http://localhost:8090',
+  });
+  const html = await response.text();
+  assert.ok(html.includes('https://play.google.com/store/apps/details?id=page.igloo.app'));
+  assert.ok(html.includes('igloo-dev://invite/' + code));
+  assert.ok(html.includes('http://localhost:8090/invite-assets/og-image.png'));
+});
+
+test('expired and malformed invite URLs display only the installation action', async (t) => {
+  const request = t.mock.method(globalThis, 'fetch', async () => Response.json(null));
+  for (const url of [path, 'https://igloo.page/invite/invalid']) {
+    const response = await worker.fetch(new Request(url), env);
+    const html = await response.text();
+    assert.equal(response.status, 404);
+    assert.ok(html.includes('초대가 만료됐어요'));
+    assert.ok(html.includes('앱 설치하기'));
+    assert.ok(!html.includes('://invite/') && !html.includes('data-invite-link'));
+  }
+  assert.equal(request.mock.callCount(), 1);
+});
+
+test('a backend outage offers retry and is kept separate from expiration', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 503 }));
+  const response = await worker.fetch(new Request(path), env);
+  assert.equal(response.status, 503);
+  const html = await response.text();
+  assert.match(html, /다시 시도/);
+  assert.doesNotMatch(html, /초대가 만료됐어요/);
+});
+
+test('non-invitation routes still use static assets and HEAD returns no body', async (t) => {
+  const assets = { fetch: async () => new Response('existing homepage') };
+  assert.equal(await (await worker.fetch(new Request('https://igloo.page/'), { ASSETS: assets })).text(), 'existing homepage');
+  t.mock.method(globalThis, 'fetch', async () => Response.json('Igloo QA'));
+  const head = await worker.fetch(new Request(path, { method: 'HEAD' }), env);
+  assert.equal(head.status, 200);
+  assert.equal(await head.text(), '');
+});
+
+test('install copies the invitation before opening the store', async () => {
+  const events = [];
+  let click;
+  const href = 'https://apps.apple.com/kr/app/id6819173666';
+  runInNewContext(readFileSync(new URL('../public/invite-assets/invite.js', import.meta.url), 'utf8'), {
+    document: {
+      querySelector: () => ({
+        dataset: { inviteLink: path },
+        href,
+        addEventListener: (_, listener) => { click = listener; },
+      }),
+    },
+    navigator: { clipboard: { writeText: async (value) => { events.push(['copied', value]); } } },
+    window: { location: { assign: (url) => events.push(['store', url]) } },
+  });
+  await click({ preventDefault() {} });
+  assert.deepEqual(events, [['copied', path], ['store', href]]);
+});
