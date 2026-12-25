@@ -3,6 +3,7 @@ const TEXT = {
   ogDescription: '초대를 수락하면 바로 친구가 돼요. 함께 목표를 쌓아가요',
   install: '앱 설치하기',
   installAndAccept: '앱 설치하고 초대 수락하기',
+  copyFailure: '앱 설치 후 이 초대 링크를 다시 열어 주세요. 스토어로 이동할까요?',
   open: '이미 앱이 있다면 앱에서 열기',
   expired: '초대가 만료됐어요',
   unavailable: '일시적인 오류가 생겼어요. 잠시 후 다시 시도해 주세요',
@@ -30,7 +31,7 @@ export function renderFriendInvite({ nickname, unavailable, code, inviteUrl, ori
     : `<h1>${escapeHtml(title)}</h1>`;
   const contentClass = active ? 'invited' : unavailable ? 'status' : 'expired';
   const actions = active
-    ? `<a class="button primary" href="${escapeHtml(storeUrl)}" data-invite-link="${escapeHtml(inviteUrl)}">${TEXT.installAndAccept}</a>
+    ? `<a class="button primary" href="${escapeHtml(storeUrl)}" data-invite-link="${escapeHtml(inviteUrl)}" data-copy-failure-message="${escapeHtml(TEXT.copyFailure)}">${TEXT.installAndAccept}</a>
        <a class="button secondary" href="${scheme}://invite/${code}">${TEXT.open}</a>`
     : unavailable
       ? `<a class="button primary" href="${escapeHtml(inviteUrl)}">${TEXT.retry}</a>`

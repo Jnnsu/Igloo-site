@@ -17,6 +17,7 @@ test('the HTML contains the inviter OG metadata and safe mobile destinations wit
 
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('Referrer-Policy'), 'no-referrer');
+  assert.match(html, /data-copy-failure-message="[^"]*이 초대 링크를 다시 열어 주세요/);
   assert.match(html, /property="og:title" content="QA &quot;&lt;&amp;&gt;님이 이글루에 초대했어요"/);
   assert.match(html, /property="og:image" content="https:\/\/igloo\.page\/invite-assets\/og-image\.png"/);
   assert.match(html, /property="og:image:width" content="1200"/);
@@ -89,3 +90,39 @@ test('install copies the invitation before opening the store', async () => {
   await click({ preventDefault() {} });
   assert.deepEqual(events, [['copied', path], ['store', href]]);
 });
+
+for (const [fallback, confirm, tail] of [
+  [true, false, ['store']],
+  [false, true, ['confirm', 'store']],
+  [false, false, ['confirm']],
+]) {
+  test('copy fallback and confirmation: ' + tail.join(', '), async () => {
+    const events = [];
+    let click;
+    const field = { style: {}, focus() {}, select() {}, setSelectionRange() {}, remove() {} };
+    const message = '앱 설치 후 이 초대 링크를 다시 열어 주세요.';
+    const install = {
+      href: 'https://apps.apple.com/kr/app/id6819173666',
+      dataset: { inviteLink: path, copyFailureMessage: message },
+      addEventListener: (_, listener) => { click = listener; },
+    };
+    runInNewContext(readFileSync(new URL('../public/invite-assets/invite.js', import.meta.url), 'utf8'), {
+      document: {
+        querySelector: () => install,
+        createElement: () => field,
+        body: { append() {} },
+        execCommand: () => { events.push('fallback copy'); return fallback; },
+      },
+      navigator: { clipboard: { writeText: async () => {
+        events.push('clipboard denied');
+        throw new Error('Permission denied');
+      } } },
+      window: {
+        confirm: (text) => { assert.equal(text, message); events.push('confirm'); return confirm; },
+        location: { assign: () => events.push('store') },
+      },
+    });
+    await click({ preventDefault() {} });
+    assert.deepEqual(events, ['clipboard denied', 'fallback copy', ...tail]);
+  });
+}

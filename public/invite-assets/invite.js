@@ -1,4 +1,5 @@
 const install = document.querySelector('[data-invite-link]');
+let copying = false;
 
 function copyWithoutClipboardApi(value) {
   const field = document.createElement('textarea');
@@ -11,21 +12,35 @@ function copyWithoutClipboardApi(value) {
   field.select();
   field.setSelectionRange(0, field.value.length);
   try {
-    document.execCommand('copy');
+    return document.execCommand('copy');
   } finally {
     field.remove();
   }
 }
 
+async function copyInvite(value) {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(value);
+      return true;
+    } catch {
+      // Some in-app browsers expose the Clipboard API but reject writes.
+    }
+  }
+  return copyWithoutClipboardApi(value);
+}
+
 install?.addEventListener('click', async (event) => {
   event.preventDefault();
-  const { inviteLink } = install.dataset;
+  if (copying) return;
+  copying = true;
+
   try {
-    if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(inviteLink);
-    else copyWithoutClipboardApi(inviteLink);
-  } catch {
-    // Installing the app remains available even when the browser denies clipboard access.
+    const copied = await copyInvite(install.dataset.inviteLink).catch(() => false);
+    if (copied || window.confirm(install.dataset.copyFailureMessage)) {
+      window.location.assign(install.href);
+    }
   } finally {
-    window.location.assign(install.href);
+    copying = false;
   }
 });
