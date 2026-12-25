@@ -106,9 +106,14 @@ body { margin: 0; }
   background: var(--avatar-background);
 }
 
+h1,
+.content p,
+.button {
+  font-family: "Pretendard Invite", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+
 h1 {
   margin: 0;
-  font-family: "Pretendard Invite", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   font-size: 24px;
   font-weight: 700;
   letter-spacing: -0.36px;
@@ -117,7 +122,6 @@ h1 {
 
 .content p {
   margin: 12px 0 0;
-  font-family: "Pretendard Invite", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   font-size: 14px;
   font-weight: 500;
   line-height: 1.5;
