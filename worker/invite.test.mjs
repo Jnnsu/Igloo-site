@@ -38,6 +38,7 @@ test('Android and the local development app have the appropriate links', async (
   const html = await response.text();
   assert.ok(html.includes('https://play.google.com/store/apps/details?id=page.igloo.app'));
   assert.ok(html.includes('igloo-dev://invite/' + code));
+  assert.ok(html.includes('data-invite-link="' + path + '"'));
   assert.ok(html.includes('http://localhost:8090/invite-assets/og-image.png'));
 });
 

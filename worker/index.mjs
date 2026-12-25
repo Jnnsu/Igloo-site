@@ -49,7 +49,10 @@ export default {
     const inviteUrl = new URL(code ? INVITE_PREFIX + code : INVITE_PREFIX, origin).href;
     const scheme = env.INVITE_APP_SCHEME === 'igloo-dev' ? 'igloo-dev' : 'igloo';
     const storeUrl = /Android/i.test(request.headers.get('User-Agent') || '') ? ANDROID_STORE_URL : IOS_STORE_URL;
-    const body = renderFriendInvite({ nickname, unavailable, code, inviteUrl, origin, scheme, storeUrl });
+    const clipboardInviteUrl = code ? new URL(INVITE_PREFIX + code, SITE_ORIGIN).href : undefined;
+    const body = renderFriendInvite({
+      nickname, unavailable, code, inviteUrl, clipboardInviteUrl, origin, scheme, storeUrl,
+    });
     return new Response(request.method === 'HEAD' ? null : body, {
       status: unavailable ? 503 : nickname ? 200 : 404,
       headers: {

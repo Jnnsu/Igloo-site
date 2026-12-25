@@ -16,7 +16,7 @@ function escapeHtml(value) {
   return value.replace(/[&<>"']/g, (character) => HTML_ENTITIES[character]);
 }
 
-export function renderFriendInvite({ nickname, unavailable, code, inviteUrl, origin, scheme, storeUrl }) {
+export function renderFriendInvite({ nickname, unavailable, code, inviteUrl, clipboardInviteUrl, origin, scheme, storeUrl }) {
   const active = Boolean(nickname);
   const title = active ? nickname + '님이 이글루로 초대했어요' : unavailable ? TEXT.unavailable : TEXT.expired;
   const ogTitle = active ? nickname + '님이 이글루에 초대했어요' : title;
@@ -31,7 +31,7 @@ export function renderFriendInvite({ nickname, unavailable, code, inviteUrl, ori
     : `<h1>${escapeHtml(title)}</h1>`;
   const contentClass = active ? 'invited' : unavailable ? 'status' : 'expired';
   const actions = active
-    ? `<a class="button primary" href="${escapeHtml(storeUrl)}" data-invite-link="${escapeHtml(inviteUrl)}" data-copy-failure-message="${escapeHtml(TEXT.copyFailure)}">${TEXT.installAndAccept}</a>
+    ? `<a class="button primary" href="${escapeHtml(storeUrl)}" data-invite-link="${escapeHtml(clipboardInviteUrl)}" data-copy-failure-message="${escapeHtml(TEXT.copyFailure)}">${TEXT.installAndAccept}</a>
        <a class="button secondary" href="${scheme}://invite/${code}">${TEXT.open}</a>`
     : unavailable
       ? `<a class="button primary" href="${escapeHtml(inviteUrl)}">${TEXT.retry}</a>`
