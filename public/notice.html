@@ -7,31 +7,35 @@
   <title>공지사항 | 이글루</title>
   <link rel="stylesheet" href="/notice.css">
 </head>
-<body>
+<body class="notice-layout notice-index">
   <header class="site-header">
     <a class="wordmark" href="/" aria-label="이글루 홈">igloo</a>
   </header>
 
-  <main class="page" aria-labelledby="notice-list-title">
-    <header class="intro">
-      <h1 id="notice-list-title">공지사항</h1>
-    </header>
+  <main class="notice-index-section" aria-labelledby="notice-list-title">
+    <div class="page">
+      <header class="intro">
+        <h1 id="notice-list-title">공지사항</h1>
+      </header>
 
-    <ul class="notice-body notice-list" role="list">
-      <li>
-        <a href="/notice/2026-12-26-policy-update">
-          <strong>이글루 이용약관 및 개인정보처리방침 개정 안내</strong>
-          <time datetime="2026-12-26">2026년 12월 26일</time>
-        </a>
-      </li>
-    </ul>
-
-    <footer class="notice-footer">
-      <nav aria-label="약관 및 방침">
-        <a href="/terms">이용약관</a>
-        <a href="/privacy">개인정보처리방침</a>
-      </nav>
-    </footer>
+      <ul class="notice-list" role="list">
+        <li>
+          <a href="/notice/2026-12-26-policy-update">
+            <span class="notice-list-label">
+              <strong>이글루 이용약관 및 개인정보처리방침 개정 안내</strong>
+              <time datetime="2026-12-26">2026년 12월 26일</time>
+            </span>
+          </a>
+        </li>
+      </ul>
+    </div>
   </main>
+
+  <footer class="notice-footer">
+    <nav aria-label="약관 및 방침">
+      <a href="/terms">이용약관</a>
+      <a href="/privacy">개인정보처리방침</a>
+    </nav>
+  </footer>
 </body>
 </html>
