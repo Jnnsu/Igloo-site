@@ -17,9 +17,9 @@ test('the active invite uses generic web and OG titles and keeps descriptions an
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('Referrer-Policy'), 'no-referrer');
   assert.match(html, /data-copy-failure-message="[^"]*이 초대 링크를 다시 열어 주세요/);
-  assert.match(html, /<title>이글루에 초대받았어요<\/title>/);
-  assert.match(html, /<h1>이글루에 초대받았어요<\/h1>/);
-  assert.match(html, /property="og:title" content="이글루에 초대받았어요"/);
+  assert.match(html, /<title>이글루로 초대했어요<\/title>/);
+  assert.match(html, /<h1>이글루로 초대했어요<\/h1>/);
+  assert.match(html, /property="og:title" content="이글루에 초대했어요"/);
   assert.match(html, /property="og:description" content="초대를 수락하면 바로 친구가 돼요\. 함께 목표를 쌓아가요"/);
   assert.match(html, /친구가 되어 서로의 목표를 함께 쌓아 보세요/);
   assert.match(html, /property="og:image" content="https:\/\/igloo\.page\/invite-assets\/og-image\.png"/);

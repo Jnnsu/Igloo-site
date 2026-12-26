@@ -1,5 +1,6 @@
 const TEXT = {
-  title: '이글루에 초대받았어요',
+  title: '이글루로 초대했어요',
+  ogTitle: '이글루에 초대했어요',
   description: '친구가 되어 서로의 목표를 함께 쌓아 보세요',
   ogDescription: '초대를 수락하면 바로 친구가 돼요. 함께 목표를 쌓아가요',
   install: '앱 설치하기',
@@ -19,6 +20,7 @@ function escapeHtml(value) {
 
 export function renderFriendInvite({ active, unavailable, code, inviteUrl, clipboardInviteUrl, origin, scheme, storeUrl }) {
   const title = active ? TEXT.title : unavailable ? TEXT.unavailable : TEXT.expired;
+  const ogTitle = active ? TEXT.ogTitle : title;
   const ogDescription = active ? TEXT.ogDescription : '';
   const imageUrl = new URL('/invite-assets/og-image.png', origin).href;
   const body = active
@@ -46,7 +48,7 @@ export function renderFriendInvite({ active, unavailable, code, inviteUrl, clipb
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Igloo">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="${escapeHtml(title)}">
+  <meta property="og:title" content="${escapeHtml(ogTitle)}">
   <meta property="og:description" content="${escapeHtml(ogDescription)}">
   <meta property="og:url" content="${escapeHtml(inviteUrl)}">
   <meta property="og:image" content="${escapeHtml(imageUrl)}">
