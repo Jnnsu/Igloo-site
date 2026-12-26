@@ -1,6 +1,6 @@
 @font-face {
   font-family: Pretendard;
-  src: url("/invite-assets/pretendard-medium.otf") format("opentype");
+  src: url("/notice-assets/pretendard-medium.otf") format("opentype");
   font-style: normal;
   font-weight: 500;
   font-display: swap;
@@ -8,7 +8,7 @@
 
 @font-face {
   font-family: Pretendard;
-  src: url("/invite-assets/pretendard-bold.otf") format("opentype");
+  src: url("/notice-assets/pretendard-bold.otf") format("opentype");
   font-style: normal;
   font-weight: 700;
   font-display: swap;
@@ -24,8 +24,8 @@
 
 :root {
   color-scheme: dark;
-  scrollbar-gutter: stable;
-  --background: #0b0c0f;
+  --background: #111318;
+  --footer-background: #0b0c0f;
   --text: #f4f5f7;
   --muted: #b4bac4;
   --line: #292d36;
@@ -171,18 +171,26 @@ li + li {
 }
 
 .notice-footer {
-  width: min(100%, 1280px);
+  background: var(--footer-background);
+}
+
+.notice-footer-inner {
+  box-sizing: content-box;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 32px var(--gutter) 56px;
+  padding: 32px 40px 56px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font: 400 14px/normal Pretendard, "Noto Sans JP", "Noto Sans SC", system-ui, sans-serif;
 }
 
 .notice-footer nav {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
   gap: 20px;
-  color: var(--muted);
-  font: 400 14px/normal Pretendard, "Noto Sans JP", "Noto Sans SC", system-ui, sans-serif;
 }
 
 .notice-footer a {
@@ -226,8 +234,6 @@ li + li {
 .notice-layout .page {
   margin-block: clamp(16px, 4vw, 48px);
   padding: clamp(20px, 4vw, 48px) var(--gutter);
-  border-radius: 12px;
-  background: #111318;
 }
 
 .notice-back-row + .page {
@@ -306,7 +312,7 @@ li + li {
     padding: 14px 20px;
   }
 
-  .notice-footer {
+  .notice-footer-inner {
     padding: 28px 20px 44px;
   }
 }
