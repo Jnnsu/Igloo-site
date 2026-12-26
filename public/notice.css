@@ -1,26 +1,4 @@
-@font-face {
-  font-family: Pretendard;
-  src: url("/notice-assets/pretendard-medium.otf") format("opentype");
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: Pretendard;
-  src: url("/notice-assets/pretendard-bold.otf") format("opentype");
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: Pretendard;
-  src: url("/notice-assets/pretendard-regular.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
+html[data-fonts-pending] body { visibility: hidden; }
 
 :root {
   color-scheme: dark;

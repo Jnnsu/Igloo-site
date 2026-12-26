@@ -54,6 +54,10 @@ export function renderFriendInvite({ nickname, unavailable, code, inviteUrl, cli
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <link rel="preload" href="/fonts/pretendard-500.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/pretendard-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/invite-assets/unbounded-bold.ttf" as="font" type="font/ttf" crossorigin>
+  <script src="/fonts/ready.js" data-pretendard="500 700" data-wordmark></script>
   <link rel="stylesheet" href="/invite-assets/invite.css">
   ${active ? '<script src="/invite-assets/invite.js" defer></script>' : ''}
 </head>

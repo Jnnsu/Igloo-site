@@ -1,26 +1,4 @@
-@font-face {
-  font-family: "Pretendard Invite";
-  src: url("/invite-assets/pretendard-medium.otf") format("opentype");
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Pretendard Invite";
-  src: url("/invite-assets/pretendard-bold.otf") format("opentype");
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: Unbounded;
-  src: url("/invite-assets/unbounded-bold.ttf") format("truetype");
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-}
+html[data-fonts-pending] body { visibility: hidden; }
 
 :root {
   color-scheme: dark;
@@ -104,12 +82,6 @@ body { margin: 0; }
   margin: 0 auto 16px;
   border-radius: 10.7px;
   background: var(--avatar-background);
-}
-
-h1,
-.content p,
-.button {
-  font-family: "Pretendard Invite", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 }
 
 h1 {
