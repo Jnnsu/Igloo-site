@@ -7,19 +7,19 @@ const SUPABASE_TIMEOUT_MS = 4000;
 const IOS_STORE_URL = 'https://apps.apple.com/kr/app/id6819173666';
 const ANDROID_STORE_URL = 'https://play.google.com/store/apps/details?id=page.igloo.app';
 
-async function lookupNickname(code, env) {
+async function lookupInviteActive(code, env) {
   if (!env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY) {
     throw new Error('Invite lookup is not configured');
   }
-  const response = await fetch(new URL('/rest/v1/rpc/get_web_friend_invite_nickname', env.SUPABASE_URL), {
+  const response = await fetch(new URL('/rest/v1/rpc/is_web_friend_invite_active', env.SUPABASE_URL), {
     method: 'POST',
     headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
     body: JSON.stringify({ p_code: code }),
     signal: AbortSignal.timeout(SUPABASE_TIMEOUT_MS),
   });
   if (!response.ok) throw new Error('Invite lookup failed');
-  const nickname = await response.json();
-  if (nickname === null || (typeof nickname === 'string' && nickname.trim())) return nickname;
+  const active = await response.json();
+  if (typeof active === 'boolean') return active;
   throw new Error('Unexpected invite lookup response');
 }
 
@@ -35,11 +35,11 @@ export default {
 
     const segment = pathname.slice(INVITE_PREFIX.length).replace(/\/$/, '');
     const code = INVITE_CODE.test(segment) ? segment.toLowerCase() : undefined;
-    let nickname = null;
+    let active = false;
     let unavailable = false;
     if (code) {
       try {
-        nickname = await lookupNickname(code, env);
+        active = await lookupInviteActive(code, env);
       } catch {
         unavailable = true;
       }
@@ -51,10 +51,10 @@ export default {
     const storeUrl = /Android/i.test(request.headers.get('User-Agent') || '') ? ANDROID_STORE_URL : IOS_STORE_URL;
     const clipboardInviteUrl = code ? new URL(INVITE_PREFIX + code, SITE_ORIGIN).href : undefined;
     const body = renderFriendInvite({
-      nickname, unavailable, code, inviteUrl, clipboardInviteUrl, origin, scheme, storeUrl,
+      active, unavailable, code, inviteUrl, clipboardInviteUrl, origin, scheme, storeUrl,
     });
     return new Response(request.method === 'HEAD' ? null : body, {
-      status: unavailable ? 503 : nickname ? 200 : 404,
+      status: unavailable ? 503 : active ? 200 : 404,
       headers: {
         'Content-Type': 'text/html; charset=utf-8',
         'Cache-Control': 'no-store',

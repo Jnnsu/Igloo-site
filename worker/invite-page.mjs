@@ -1,4 +1,5 @@
 const TEXT = {
+  title: '이글루에 초대받았어요',
   description: '친구가 되어 서로의 목표를 함께 쌓아 보세요',
   ogDescription: '초대를 수락하면 바로 친구가 돼요. 함께 목표를 쌓아가요',
   install: '앱 설치하기',
@@ -16,16 +17,14 @@ function escapeHtml(value) {
   return value.replace(/[&<>"']/g, (character) => HTML_ENTITIES[character]);
 }
 
-export function renderFriendInvite({ nickname, unavailable, code, inviteUrl, clipboardInviteUrl, origin, scheme, storeUrl }) {
-  const active = Boolean(nickname);
-  const title = active ? nickname + '님이 이글루로 초대했어요' : unavailable ? TEXT.unavailable : TEXT.expired;
-  const ogTitle = active ? nickname + '님이 이글루에 초대했어요' : title;
+export function renderFriendInvite({ active, unavailable, code, inviteUrl, clipboardInviteUrl, origin, scheme, storeUrl }) {
+  const title = active ? TEXT.title : unavailable ? TEXT.unavailable : TEXT.expired;
   const ogDescription = active ? TEXT.ogDescription : '';
   const imageUrl = new URL('/invite-assets/og-image.png', origin).href;
   const body = active
     ? `<div class="invite-details">
          <img class="avatar" src="/invite-assets/profile-default.png" width="80" height="80" alt="">
-         <h1>${escapeHtml(nickname)}님이<br>이글루로 초대했어요</h1>
+         <h1>${escapeHtml(title)}</h1>
          <p>${TEXT.description}</p>
        </div>`
     : `<h1>${escapeHtml(title)}</h1>`;
@@ -47,7 +46,7 @@ export function renderFriendInvite({ nickname, unavailable, code, inviteUrl, cli
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Igloo">
   <meta property="og:locale" content="ko_KR">
-  <meta property="og:title" content="${escapeHtml(ogTitle)}">
+  <meta property="og:title" content="${escapeHtml(title)}">
   <meta property="og:description" content="${escapeHtml(ogDescription)}">
   <meta property="og:url" content="${escapeHtml(inviteUrl)}">
   <meta property="og:image" content="${escapeHtml(imageUrl)}">

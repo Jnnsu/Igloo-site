@@ -9,16 +9,19 @@ const code = 'faca7157-aa53-4a11-a416-66c1412ddb3f';
 const path = 'https://igloo.page/invite/' + code;
 const env = { SUPABASE_URL: 'https://supabase.example', SUPABASE_PUBLISHABLE_KEY: 'local-key' };
 
-test('the HTML contains the inviter OG metadata and safe mobile destinations without client-side rendering', async (t) => {
-  const nickname = 'QA "<&>';
-  const request = t.mock.method(globalThis, 'fetch', async () => Response.json(nickname));
+test('the active invite uses generic web and OG titles and keeps descriptions and mobile destinations', async (t) => {
+  const request = t.mock.method(globalThis, 'fetch', async () => Response.json(true));
   const response = await worker.fetch(new Request(path, { headers: { 'User-Agent': 'iPhone' } }), env);
   const html = await response.text();
 
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('Referrer-Policy'), 'no-referrer');
   assert.match(html, /data-copy-failure-message="[^"]*이 초대 링크를 다시 열어 주세요/);
-  assert.match(html, /property="og:title" content="QA &quot;&lt;&amp;&gt;님이 이글루에 초대했어요"/);
+  assert.match(html, /<title>이글루에 초대받았어요<\/title>/);
+  assert.match(html, /<h1>이글루에 초대받았어요<\/h1>/);
+  assert.match(html, /property="og:title" content="이글루에 초대받았어요"/);
+  assert.match(html, /property="og:description" content="초대를 수락하면 바로 친구가 돼요\. 함께 목표를 쌓아가요"/);
+  assert.match(html, /친구가 되어 서로의 목표를 함께 쌓아 보세요/);
   assert.match(html, /property="og:image" content="https:\/\/igloo\.page\/invite-assets\/og-image\.png"/);
   assert.match(html, /property="og:image:width" content="1200"/);
   assert.match(html, /property="og:image:height" content="630"/);
@@ -26,12 +29,12 @@ test('the HTML contains the inviter OG metadata and safe mobile destinations wit
   assert.ok(html.includes('igloo://invite/' + code));
   assert.ok(html.includes('https://apps.apple.com/kr/app/id6819173666'));
   assert.equal(request.mock.callCount(), 1);
-  assert.equal(request.mock.calls[0].arguments[0].pathname, '/rest/v1/rpc/get_web_friend_invite_nickname');
+  assert.equal(request.mock.calls[0].arguments[0].pathname, '/rest/v1/rpc/is_web_friend_invite_active');
   assert.deepEqual(JSON.parse(request.mock.calls[0].arguments[1].body), { p_code: code });
 });
 
 test('Android and the local development app have the appropriate links', async (t) => {
-  t.mock.method(globalThis, 'fetch', async () => Response.json('Igloo QA'));
+  t.mock.method(globalThis, 'fetch', async () => Response.json(true));
   const response = await worker.fetch(new Request(path, { headers: { 'User-Agent': 'Android' } }), {
     ...env, INVITE_APP_SCHEME: 'igloo-dev', INVITE_SITE_ORIGIN: 'http://localhost:8090',
   });
@@ -43,7 +46,7 @@ test('Android and the local development app have the appropriate links', async (
 });
 
 test('expired and malformed invite URLs display only the installation action', async (t) => {
-  const request = t.mock.method(globalThis, 'fetch', async () => Response.json(null));
+  const request = t.mock.method(globalThis, 'fetch', async () => Response.json(false));
   for (const url of [path, 'https://igloo.page/invite/invalid']) {
     const response = await worker.fetch(new Request(url), env);
     const html = await response.text();
@@ -64,10 +67,17 @@ test('a backend outage offers retry and is kept separate from expiration', async
   assert.doesNotMatch(html, /초대가 만료됐어요/);
 });
 
+test('an unexpected legacy nickname response is never rendered', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => Response.json('QA nickname'));
+  const response = await worker.fetch(new Request(path), env);
+  assert.equal(response.status, 503);
+  assert.doesNotMatch(await response.text(), /QA nickname/);
+});
+
 test('non-invitation routes still use static assets and HEAD returns no body', async (t) => {
   const assets = { fetch: async () => new Response('existing homepage') };
   assert.equal(await (await worker.fetch(new Request('https://igloo.page/'), { ASSETS: assets })).text(), 'existing homepage');
-  t.mock.method(globalThis, 'fetch', async () => Response.json('Igloo QA'));
+  t.mock.method(globalThis, 'fetch', async () => Response.json(true));
   const head = await worker.fetch(new Request(path, { method: 'HEAD' }), env);
   assert.equal(head.status, 200);
   assert.equal(await head.text(), '');
