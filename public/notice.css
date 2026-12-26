@@ -24,6 +24,7 @@
 
 :root {
   color-scheme: dark;
+  scrollbar-gutter: stable;
   --background: #0b0c0f;
   --text: #f4f5f7;
   --muted: #b4bac4;
@@ -56,20 +57,29 @@ a:focus-visible {
 }
 
 .site-header {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  height: 92px;
+  margin-bottom: -92px;
+  background: linear-gradient(to bottom, var(--background) 35%, transparent);
+}
+
+.site-header-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  width: min(100%, 1280px);
+  box-sizing: content-box;
+  max-width: 1280px;
+  min-height: 44px;
   margin-inline: auto;
-  padding: 24px var(--gutter);
+  padding: 24px 40px;
 }
 
 .wordmark {
   display: inline-block;
-  font-size: 26px;
-  font-weight: 700;
-  line-height: 1.33;
+  font: 700 26px/normal Pretendard, "Noto Sans JP", "Noto Sans SC", system-ui, sans-serif;
   letter-spacing: 0;
   text-decoration: none;
 }
@@ -180,6 +190,7 @@ li + li {
 }
 
 .notice-back {
+  display: inline-block;
   color: var(--muted);
   font-size: 14px;
 }
@@ -189,6 +200,7 @@ li + li {
 }
 
 .notice-layout {
+  --notice-header-height: 92px;
   display: grid;
   grid-template-rows: auto 1fr auto;
   min-height: 100vh;
@@ -196,12 +208,30 @@ li + li {
   background: var(--background);
 }
 
-.notice-layout .page {
+.notice-layout > main {
+  padding-top: var(--notice-header-height);
+}
+
+.notice-layout .page,
+.notice-back-row {
   width: min(calc(100% - var(--gutter) * 2), 960px);
+  margin-inline: auto;
+}
+
+.notice-back-row {
+  margin-top: clamp(16px, 4vw, 48px);
+  margin-bottom: 12px;
+}
+
+.notice-layout .page {
   margin-block: clamp(16px, 4vw, 48px);
   padding: clamp(20px, 4vw, 48px) var(--gutter);
   border-radius: 12px;
   background: #111318;
+}
+
+.notice-back-row + .page {
+  margin-top: 0;
 }
 
 .notice-index .intro {
@@ -268,7 +298,11 @@ li + li {
 }
 
 @media (max-width: 760px) {
-  .site-header {
+  .notice-layout {
+    --notice-header-height: 72px;
+  }
+
+  .site-header-inner {
     padding: 14px 20px;
   }
 
