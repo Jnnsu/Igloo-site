@@ -81,6 +81,7 @@ body { margin: 0; }
   display: block;
   margin: 0 auto 16px;
   border-radius: 10.7px;
+  object-fit: cover;
   background: var(--avatar-background);
 }
 

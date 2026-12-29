@@ -1,6 +1,6 @@
 const TEXT = {
-  title: '이글루로 초대했어요',
-  ogTitle: '이글루에 초대했어요',
+  title: (nickname) => nickname + '님이 이글루로 초대했어요',
+  ogTitle: (nickname) => nickname + '님이 이글루에 초대했어요',
   description: '친구가 되어 서로의 목표를 함께 쌓아 보세요',
   ogDescription: '초대를 수락하면 바로 친구가 돼요. 함께 목표를 쌓아가요',
   install: '앱 설치하기',
@@ -18,20 +18,17 @@ function escapeHtml(value) {
   return value.replace(/[&<>"']/g, (character) => HTML_ENTITIES[character]);
 }
 
-export function renderFriendInvite({ active, unavailable, code, inviteUrl, clipboardInviteUrl, origin, scheme, storeUrl, reviewProfile }) {
-  const title = active
-    ? (reviewProfile ? reviewProfile.nickname + '님이 ' + TEXT.title : TEXT.title)
-    : unavailable ? TEXT.unavailable : TEXT.expired;
-  const ogTitle = active
-    ? (reviewProfile ? reviewProfile.nickname + '님이 ' + TEXT.ogTitle : TEXT.ogTitle)
-    : title;
-  const avatarSrc = reviewProfile?.avatarSrc || '/invite-assets/profile-default.png';
+export function renderFriendInvite({ preview, unavailable, code, inviteUrl, clipboardInviteUrl, origin, scheme, storeUrl }) {
+  const active = Boolean(preview);
+  const title = active ? TEXT.title(preview.nickname) : unavailable ? TEXT.unavailable : TEXT.expired;
+  const ogTitle = active ? TEXT.ogTitle(preview.nickname) : title;
   const ogDescription = active ? TEXT.ogDescription : '';
   const imageUrl = new URL('/invite-assets/og-image.png', origin).href;
+  const avatar = preview?.has_avatar ? '/invite/' + code + '/avatar' : '/invite-assets/profile-default.png';
   const body = active
     ? `<div class="invite-details">
-         <img class="avatar" src="${escapeHtml(avatarSrc)}" width="80" height="80" alt="">
-         <h1>${escapeHtml(title)}</h1>
+         <img class="avatar" src="${avatar}" width="80" height="80" alt="">
+         <h1>${escapeHtml(preview.nickname)}님이<br>이글루로 초대했어요</h1>
          <p>${TEXT.description}</p>
        </div>`
     : `<h1>${escapeHtml(title)}</h1>`;
