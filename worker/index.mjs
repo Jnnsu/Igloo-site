@@ -1,4 +1,5 @@
 import { renderFriendInvite } from './invite-page.mjs';
+import { getReviewInviteProfile, reviewAvatarResponse } from './review-invite.mjs';
 
 const SITE_ORIGIN = 'https://igloo.page';
 const INVITE_PREFIX = '/invite/';
@@ -33,8 +34,15 @@ export default {
       return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
     }
 
-    const segment = pathname.slice(INVITE_PREFIX.length).replace(/\/$/, '');
+    const avatarSuffix = '/review-avatar';
+    const wantsReviewAvatar = pathname.endsWith(avatarSuffix);
+    const invitePath = wantsReviewAvatar ? pathname.slice(0, -avatarSuffix.length) : pathname;
+    const segment = invitePath.slice(INVITE_PREFIX.length).replace(/\/$/, '');
     const code = INVITE_CODE.test(segment) ? segment.toLowerCase() : undefined;
+    const reviewProfile = code ? await getReviewInviteProfile(code) : undefined;
+    if (wantsReviewAvatar && !reviewProfile) {
+      return new Response(null, { status: 404 });
+    }
     let active = false;
     let unavailable = false;
     if (code) {
@@ -45,13 +53,19 @@ export default {
       }
     }
 
+    if (wantsReviewAvatar) {
+      return active
+        ? reviewAvatarResponse(request)
+        : new Response(null, { status: unavailable ? 503 : 404, headers: { 'Cache-Control': 'no-store' } });
+    }
+
     const origin = env.INVITE_SITE_ORIGIN || SITE_ORIGIN;
     const inviteUrl = new URL(code ? INVITE_PREFIX + code : INVITE_PREFIX, origin).href;
     const scheme = env.INVITE_APP_SCHEME === 'igloo-dev' ? 'igloo-dev' : 'igloo';
     const storeUrl = /Android/i.test(request.headers.get('User-Agent') || '') ? ANDROID_STORE_URL : IOS_STORE_URL;
     const clipboardInviteUrl = code ? new URL(INVITE_PREFIX + code, SITE_ORIGIN).href : undefined;
     const body = renderFriendInvite({
-      active, unavailable, code, inviteUrl, clipboardInviteUrl, origin, scheme, storeUrl,
+      active, unavailable, code, inviteUrl, clipboardInviteUrl, origin, scheme, storeUrl, reviewProfile,
     });
     return new Response(request.method === 'HEAD' ? null : body, {
       status: unavailable ? 503 : active ? 200 : 404,

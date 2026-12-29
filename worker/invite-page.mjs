@@ -18,14 +18,19 @@ function escapeHtml(value) {
   return value.replace(/[&<>"']/g, (character) => HTML_ENTITIES[character]);
 }
 
-export function renderFriendInvite({ active, unavailable, code, inviteUrl, clipboardInviteUrl, origin, scheme, storeUrl }) {
-  const title = active ? TEXT.title : unavailable ? TEXT.unavailable : TEXT.expired;
-  const ogTitle = active ? TEXT.ogTitle : title;
+export function renderFriendInvite({ active, unavailable, code, inviteUrl, clipboardInviteUrl, origin, scheme, storeUrl, reviewProfile }) {
+  const title = active
+    ? (reviewProfile ? reviewProfile.nickname + '님이 ' + TEXT.title : TEXT.title)
+    : unavailable ? TEXT.unavailable : TEXT.expired;
+  const ogTitle = active
+    ? (reviewProfile ? reviewProfile.nickname + '님이 ' + TEXT.ogTitle : TEXT.ogTitle)
+    : title;
+  const avatarSrc = reviewProfile?.avatarSrc || '/invite-assets/profile-default.png';
   const ogDescription = active ? TEXT.ogDescription : '';
   const imageUrl = new URL('/invite-assets/og-image.png', origin).href;
   const body = active
     ? `<div class="invite-details">
-         <img class="avatar" src="/invite-assets/profile-default.png" width="80" height="80" alt="">
+         <img class="avatar" src="${escapeHtml(avatarSrc)}" width="80" height="80" alt="">
          <h1>${escapeHtml(title)}</h1>
          <p>${TEXT.description}</p>
        </div>`
